@@ -1,0 +1,64 @@
+# Kaggle Job Recommendation Challenge - Processed Data
+# Use this config after running: scripts/prepare_kaggle_data.py
+
+experiment:
+  name: kaggle_processed
+  description: Kaggle Job Recommendation with pre-processed parquet data
+  seed: 42
+
+data:
+  source: processed
+  processed:
+    path: data/processed/kaggle_job_recommendation
+    format: parquet  # or csv
+  split:
+    train: 0.7
+    val: 0.15
+    test: 0.15
+    strategy: random
+
+retrieval:
+  method: cross_join
+  k: 100
+  params:
+    shuffle: false
+
+ranking:
+  method: gbdt
+  params:
+    num_leaves: 31
+    learning_rate: 0.1
+    n_estimators: 100
+    max_depth: -1
+    min_child_samples: 20
+    subsample: 0.8
+    colsample_bytree: 0.8
+    early_stopping_rounds: 10
+
+postprocess:
+  - method: diversity
+    params:
+      max_per_category: 3
+  - method: business_rules
+    params:
+      exclude_seen: true
+
+evaluation:
+  metrics:
+    - precision
+    - recall
+    - ndcg
+    - map
+    - hit_rate
+    - mrr
+  k_values:
+    - 5
+    - 10
+    - 20
+  ground_truth:
+    interaction_types:
+      - apply
+
+output:
+  save_predictions: true
+  save_model: false

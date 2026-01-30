@@ -1,0 +1,56 @@
+# Baseline: Popularity-based recommendation
+# Simple baseline using CrossJoin without advanced ranking
+
+experiment:
+  name: baseline_popularity
+  description: Simple popularity-based baseline
+  seed: 42
+
+data:
+  source: generated
+  n_users: 1000
+  n_jobs: 500
+  n_interactions: 10000
+  split:
+    train: 0.7
+    val: 0.15
+    test: 0.15
+    strategy: random
+
+retrieval:
+  method: cross_join
+  k: 100
+  params:
+    shuffle: false
+
+ranking:
+  method: gbdt
+  params:
+    # Minimal GBDT - essentially learns popularity
+    num_leaves: 8
+    learning_rate: 0.1
+    n_estimators: 20
+    max_depth: 3
+
+postprocess:
+  - method: business_rules
+    params:
+      exclude_seen: true
+
+evaluation:
+  metrics:
+    - precision
+    - recall
+    - ndcg
+    - map
+  k_values:
+    - 5
+    - 10
+    - 20
+  ground_truth:
+    interaction_types:
+      - apply
+
+output:
+  save_predictions: false
+  save_model: false

@@ -1,0 +1,70 @@
+# Two-Tower + GBDT experiment
+# Uses embedding-based retrieval with GBDT ranking
+
+experiment:
+  name: twotower_gbdt
+  description: Two-Tower retrieval with GBDT ranking
+  seed: 42
+
+data:
+  source: generated
+  n_users: 1000
+  n_jobs: 500
+  n_interactions: 10000
+  split:
+    train: 0.7
+    val: 0.15
+    test: 0.15
+    strategy: random
+
+retrieval:
+  method: two_tower
+  k: 100
+  params:
+    embedding_dim: 64
+    hidden_layers:
+      - 128
+      - 64
+    n_negatives: 4
+    learning_rate: 0.001
+    max_iter: 200
+
+ranking:
+  method: gbdt
+  params:
+    num_leaves: 31
+    learning_rate: 0.1
+    n_estimators: 100
+    max_depth: -1
+    min_child_samples: 20
+    subsample: 0.8
+    colsample_bytree: 0.8
+    early_stopping_rounds: 10
+
+postprocess:
+  - method: diversity
+    params:
+      max_per_category: 3
+  - method: business_rules
+    params:
+      exclude_seen: true
+
+evaluation:
+  metrics:
+    - precision
+    - recall
+    - ndcg
+    - map
+    - hit_rate
+    - mrr
+  k_values:
+    - 5
+    - 10
+    - 20
+  ground_truth:
+    interaction_types:
+      - apply
+
+output:
+  save_predictions: true
+  save_model: false
